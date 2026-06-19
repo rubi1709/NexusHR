@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "Solicitar Vacaciones";
+    var diasDisponibles = ViewBag.DiasDisponibles as int? ?? 0;
+}
+
+<div class="container mt-4">
+    <!-- BARRA DE NAVEGACIÓN CON BOTÓN REGRESAR -->
+    <nav class="navbar navbar-dark bg-primary mb-4" style="border-radius:10px;">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-umbrella-beach me-2"></i>Solicitar Vacaciones
+            </span>
+            <div class="d-flex align-items-center">
+                <a asp-action="Index" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Regresar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>Solicitar Vacaciones</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Días disponibles: <strong>@diasDisponibles días</strong>
+                    </div>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                    <form method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fecha de Inicio</label>
+                            <input type="date" name="fechaInicio" class="form-control"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fecha de Fin</label>
+                            <input type="date" name="fechaFin" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Comentarios (opcional)</label>
+                            <textarea name="comentarios" class="form-control" rows="3"
+                                      placeholder="Motivo de tus vacaciones..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i> Enviar Solicitud
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validar que fecha fin sea >= fecha inicio
+    document.querySelector('input[name="fechaInicio"]').addEventListener('change', function() {
+        var fechaFin = document.querySelector('input[name="fechaFin"]');
+        fechaFin.min = this.value;
+        if (fechaFin.value < this.value) {
+            fechaFin.value = this.value;
+        }
+    });
+</script>

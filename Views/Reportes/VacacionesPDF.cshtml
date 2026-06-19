@@ -1,0 +1,114 @@
+﻿@{
+    Layout = null;
+    var solicitudes = ViewBag.Solicitudes as List<NexusHR.Models.SolicitudVacaciones> ?? new List<NexusHR.Models.SolicitudVacaciones>();
+    var fecha = ViewBag.Fecha as string ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de Vacaciones</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #ffc107;
+            text-align: center;
+            border-bottom: 2px solid #ffc107;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #ffc107;
+            color: #333;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .estado-aprobado {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .estado-rechazado {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .estado-pendiente {
+            color: #ffc107;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reporte de Solicitudes de Vacaciones - NexusHR</h1>
+    <p style="text-align:center;">Generado: @fecha</p>
+    <p style="text-align:center;">Total de solicitudes: @solicitudes.Count</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Departamento</th>
+                <th>Fecha Solicitud</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th>Días</th>
+                <th>Estado</th>
+                <th>Aprobado por</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in solicitudes)
+            {
+                var dias = (item.FechaFin - item.FechaInicio).Days + 1;
+                var estadoClass = item.Estado == "Aprobado" ? "estado-aprobado" :
+                item.Estado == "Rechazado" ? "estado-rechazado" : "estado-pendiente";
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@(item.Empleado?.NombreCompleto ?? "N/A")</td>
+                    <td>@(item.Empleado?.Departamento ?? "N/A")</td>
+                    <td>@item.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.FechaInicio.ToString("dd/MM/yyyy")</td>
+                    <td>@item.FechaFin.ToString("dd/MM/yyyy")</td>
+                    <td>@dias</td>
+                    <td class="@estadoClass">@item.Estado</td>
+                    <td>@(item.AprobadoPor?.Nombre ?? "--")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>NexusHR - Sistema de Recursos Humanos</p>
+    </div>
+</body>
+</html>

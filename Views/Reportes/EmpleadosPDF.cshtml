@@ -1,0 +1,96 @@
+﻿@{
+    Layout = null;
+    var empleados = ViewBag.Empleados as List<NexusHR.Models.Empleado> ?? new List<NexusHR.Models.Empleado>();
+    var fecha = ViewBag.Fecha as string ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de Empleados</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #1e3c72;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reporte de Empleados - NexusHR</h1>
+    <p style="text-align:center;">Generado: @fecha</p>
+    <p style="text-align:center;">Total de empleados: @empleados.Count</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Puesto</th>
+                <th>Departamento</th>
+                <th>Fecha Contratación</th>
+                <th>Días Vacaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in empleados)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.NombreCompleto</td>
+                    <td>@item.Puesto</td>
+                    <td>@item.Departamento</td>
+                    <td>@item.FechaContratacion.ToString("dd/MM/yyyy")</td>
+                    <td>@item.DiasVacacionesDisponibles</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>NexusHR - Sistema de Recursos Humanos</p>
+    </div>
+</body>
+</html>

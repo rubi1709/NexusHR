@@ -1,0 +1,165 @@
+﻿@model IEnumerable<NexusHR.Models.SolicitudVacaciones>
+@{
+    ViewData["Title"] = "Vacaciones";
+    var rol = ViewBag.Rol as string;
+    var empleadoActual = ViewBag.EmpleadoActual as NexusHR.Models.Empleado;
+}
+
+<div class="container mt-4">
+    <!-- BARRA DE NAVEGACIÓN CON BOTÓN REGRESAR -->
+    <nav class="navbar navbar-dark bg-warning mb-4" style="border-radius:10px;">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 text-dark">
+                <i class="fas fa-umbrella-beach me-2"></i>Solicitudes de Vacaciones
+            </span>
+            <div class="d-flex align-items-center">
+                <a href="/Dashboard" class="btn btn-outline-dark btn-sm me-2">
+                    <i class="fas fa-arrow-left me-1"></i> Regresar
+                </a>
+                @if (rol == "Empleado")
+                {
+                    <a asp-action="Solicitar" class="btn btn-dark btn-sm me-2">
+                        <i class="fas fa-plus-circle me-1"></i> Solicitar
+                    </a>
+                }
+                <span class="navbar-text text-dark me-2">
+                    <i class="fas fa-user"></i> @(rol ?? "Sin rol")
+                </span>
+                <a href="/Login/Logout" class="btn btn-outline-dark btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (empleadoActual != null && rol == "Empleado")
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-calendar-alt me-2"></i>
+            <strong>Días de vacaciones disponibles:</strong>
+            <span class="badge bg-success fs-6">@empleadoActual.DiasVacacionesDisponibles días</span>
+        </div>
+    }
+
+    <!-- Mensaje si no hay empleado vinculado -->
+    @if (rol == "Empleado" && empleadoActual == null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>No se encontró tu información de empleado.</strong>
+            <br />
+            <small>Contacta con Recursos Humanos para vincular tu cuenta.</small>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-warning">
+                            <tr>
+                                <th>Empleado</th>
+                                <th>Departamento</th>
+                                <th>Fecha Solicitud</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Días</th>
+                                <th>Estado</th>
+                                <th>Aprobado por</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var dias = (item.FechaFin - item.FechaInicio).Days + 1;
+                                <tr>
+                                    <td>
+                                        <strong>@(item.Empleado?.NombreCompleto ?? "N/A")</strong>
+                                        <br />
+                                        <small class="text-muted">@(item.Empleado?.Puesto ?? "")</small>
+                                    </td>
+                                    <td>@(item.Empleado?.Departamento ?? "N/A")</td>
+                                    <td>@item.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.FechaInicio.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.FechaFin.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@dias días</span>
+                                    </td>
+                                    <td>
+                                        @if (item.Estado == "Aprobado")
+                                        {
+                                            <span class="badge bg-success"><i class="fas fa-check"></i> Aprobado</span>
+                                        }
+                                        else if (item.Estado == "Rechazado")
+                                        {
+                                            <span class="badge bg-danger"><i class="fas fa-times"></i> Rechazado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> Pendiente</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.AprobadoPor != null)
+                                        {
+                                            <small>@item.AprobadoPor.Nombre</small>
+                                            <br />
+                                            <small class="text-muted">@item.FechaRespuesta?.ToString("dd/MM/yyyy")</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">--</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Detalles" asp-route-id="@item.Id" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Ver
+                                        </a>
+                                        @if (item.Estado == "Pendiente" && (rol == "Administrador" || rol == "RH" || rol == "Supervisor"))
+                                        {
+                                            <form method="post" asp-action="Aprobar" asp-route-id="@item.Id" style="display:inline-block">
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    <i class="fas fa-check"></i> Aprobar
+                                                </button>
+                                            </form>
+                                            <form method="post" asp-action="Rechazar" asp-route-id="@item.Id" style="display:inline-block">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-times"></i> Rechazar
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No hay solicitudes de vacaciones registradas.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,161 @@
+﻿@{
+    ViewData["Title"] = "Generador de Reportes";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexusHR - Reportes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        .card-reporte {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .card-reporte:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        .btn-descarga {
+            border-radius: 25px;
+            padding: 10px 25px;
+            transition: all 0.3s ease;
+        }
+        .btn-descarga:hover {
+            transform: scale(1.05);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-info">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-chart-line me-2"></i>Generador de Reportes
+            </span>
+            <div class="d-flex">
+                <a href="/Dashboard" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-arrow-left"></i> Regresar
+                </a>
+                <span class="navbar-text text-white me-3">
+                    <i class="fas fa-user"></i> @Context.Session.GetString("UsuarioNombre") (@Context.Session.GetString("UsuarioRol"))
+                </span>
+                <a href="/Login/Logout" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Selecciona el tipo de reporte que deseas generar.</strong> Puedes descargar en formato PDF o Excel.
+        </div>
+
+        <div class="row mt-4">
+            <!-- Reporte de Empleados -->
+            <div class="col-md-4 mb-4">
+                <div class="card card-reporte shadow-sm border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-4x text-primary"></i>
+                        <h5 class="card-title mt-3">Reporte de Empleados</h5>
+                        <p class="card-text text-muted">Lista completa de todos los empleados registrados</p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a asp-action="EmpleadosPDF" class="btn btn-danger btn-descarga">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                            <a asp-action="EmpleadosExcel" class="btn btn-success btn-descarga">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reporte de Asistencias -->
+            <div class="col-md-4 mb-4">
+                <div class="card card-reporte shadow-sm border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-check fa-4x text-success"></i>
+                        <h5 class="card-title mt-3">Reporte de Asistencias</h5>
+                        <p class="card-text text-muted">Registro de entradas y salidas de empleados</p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a asp-action="AsistenciasPDF" class="btn btn-danger btn-descarga">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                            <a asp-action="AsistenciasExcel" class="btn btn-success btn-descarga">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reporte de Vacaciones -->
+            <div class="col-md-4 mb-4">
+                <div class="card card-reporte shadow-sm border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-umbrella-beach fa-4x text-warning"></i>
+                        <h5 class="card-title mt-3">Reporte de Vacaciones</h5>
+                        <p class="card-text text-muted">Solicitudes de vacaciones y su estado</p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a asp-action="VacacionesPDF" class="btn btn-danger btn-descarga">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                            <a asp-action="VacacionesExcel" class="btn btn-success btn-descarga">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas rápidas -->
+        <div class="row mt-5">
+            <div class="col-md-12">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-chart-simple me-2"></i>Estadísticas del Sistema
+                        </h5>
+                        <hr />
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h3><i class="fas fa-users text-primary"></i></h3>
+                                <p class="mb-0"><strong>Total Empleados</strong></p>
+                                <small class="text-muted">Cargando...</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3><i class="fas fa-clock text-success"></i></h3>
+                                <p class="mb-0"><strong>Asistencias Hoy</strong></p>
+                                <small class="text-muted">Cargando...</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3><i class="fas fa-umbrella-beach text-warning"></i></h3>
+                                <p class="mb-0"><strong>Vacaciones Pendientes</strong></p>
+                                <small class="text-muted">Cargando...</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3><i class="fas fa-file-alt text-info"></i></h3>
+                                <p class="mb-0"><strong>Reportes Generados</strong></p>
+                                <small class="text-muted">Este mes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

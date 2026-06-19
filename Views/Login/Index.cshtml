@@ -1,0 +1,168 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexusHR - Iniciar Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+        }
+
+        /* Fondo con ondas animadas */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" fill-opacity="1" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+            background-size: cover;
+            animation: waveAnim 10s linear infinite;
+        }
+
+        .login-card {
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            transition: transform 0.3s ease;
+        }
+
+            .login-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .login-header {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus {
+                border-color: #1976d2;
+                box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.25);
+            }
+
+        .btn-login {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-login:hover {
+                background: linear-gradient(135deg, #0a3a80, #1565c0);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(13, 71, 161, 0.4);
+            }
+
+        .test-accounts {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 15px;
+        }
+
+        .alert {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wave"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card login-card animate__animated animate__fadeInUp">
+                    <div class="login-header">
+                        <i class="fas fa-users" style="font-size: 50px; color: white; margin-bottom: 10px;"></i>
+                        <h2 class="mb-0">NexusHR</h2>
+                        <p>Sistema Integral de Recursos Humanos</p>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i> @ViewBag.Error
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <form method="post">
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Correo Electrónico
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" required
+                                       placeholder="ejemplo@empresa.com" autofocus>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Contraseña
+                                </label>
+                                <input type="password" class="form-control" id="password" name="password" required
+                                       placeholder="••••••">
+                            </div>
+                            <button type="submit" class="btn btn-login w-100 text-white">
+                                <i class="fas fa-sign-in-alt me-2"></i>Ingresar al Sistema
+                            </button>
+                        </form>
+
+                        <div class="test-accounts">
+                            <small class="text-muted d-block text-center mb-2">
+                                <i class="fas fa-info-circle"></i> Cuentas de prueba:
+                            </small>
+                            <div class="row text-center small">
+                                <div class="col-12">
+                                    <span class="badge bg-primary me-1">Admin</span> <strong>admin@nexushr.com</strong> / admin123
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <span class="badge bg-success me-1">RH</span> <strong>rh@nexushr.com</strong> / rh123
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <span class="badge bg-info me-1">Empleado</span> <strong>juan@nexushr.com</strong> / emp123
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a2e1d3f5a8.js" crossorigin="anonymous"></script>
+</body>
+</html>

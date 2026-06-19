@@ -1,0 +1,17 @@
+﻿.vs/
+bin/
+obj/
+packages/
+*.db
+*.db-shm
+*.db-wal
+*.user
+*.suo
+.vscode/
+*.tmp
+*.log
+*.cache
+appsettings.Development.json
+launchSettings.json
+Thumbs.db
+.DS_Store

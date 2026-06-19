@@ -1,0 +1,36 @@
+﻿@model NexusHR.Models.Usuario
+@{
+    ViewData["Title"] = "Crear Usuario";
+}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">Nuevo Usuario</div>
+        <div class="card-body">
+            <form method="post">
+                <div class="mb-3">
+                    <label>Nombre</label>
+                    <input asp-for="Nombre" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label>Email</label>
+                    <input asp-for="Email" type="email" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label>Contraseña</label>
+                    <input asp-for="Contraseña" type="password" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label>Rol</label>
+                    <select asp-for="Rol" class="form-control">
+                        <option>Administrador</option>
+                        <option>RH</option>
+                        <option>Supervisor</option>
+                        <option>Empleado</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

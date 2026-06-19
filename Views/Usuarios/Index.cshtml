@@ -1,0 +1,33 @@
+﻿@model IEnumerable<NexusHR.Models.Usuario>
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between">
+        <h2>Usuarios del Sistema</h2>
+        <a asp-action="Create" class="btn btn-primary">Crear Usuario</a>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    <table class="table">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Id</td>
+                    <td>@u.Nombre</td>
+                    <td>@u.Email</td>
+                    <td>@u.Rol</td>
+                    <td>
+                        <form method="post" asp-action="Delete" asp-route-id="@u.Id" onsubmit="return confirm('¿Eliminar usuario?')">
+                            <button class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

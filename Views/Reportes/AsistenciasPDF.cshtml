@@ -1,0 +1,102 @@
+﻿@{
+    Layout = null;
+    var asistencias = ViewBag.Asistencias as List<NexusHR.Models.Asistencia> ?? new List<NexusHR.Models.Asistencia>();
+    var fechaInicio = ViewBag.FechaInicio as string ?? DateTime.Now.AddDays(-30).ToString("dd/MM/yyyy");
+    var fechaFin = ViewBag.FechaFin as string ?? DateTime.Now.ToString("dd/MM/yyyy");
+    var fecha = ViewBag.Fecha as string ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de Asistencias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #28a745;
+            text-align: center;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #28a745;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .entrada {
+            color: #28a745;
+        }
+
+        .salida {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reporte de Asistencias - NexusHR</h1>
+    <p style="text-align:center;">Período: @fechaInicio - @fechaFin</p>
+    <p style="text-align:center;">Generado: @fecha</p>
+    <p style="text-align:center;">Total de registros: @asistencias.Count</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Fecha</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Horas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in asistencias)
+            {
+                var horas = item.HoraSalida.HasValue ? (item.HoraSalida.Value - item.HoraEntrada) : TimeSpan.Zero;
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@(item.Empleado?.NombreCompleto ?? "N/A")</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td class="entrada">@item.HoraEntrada.ToString(@"hh\:mm")</td>
+                    <td class="salida">@(item.HoraSalida?.ToString(@"hh\:mm") ?? "--:--")</td>
+                    <td>@(item.HoraSalida.HasValue? horas.ToString(@"hh\:mm") : "--:--")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>NexusHR - Sistema de Recursos Humanos</p>
+    </div>
+</body>
+</html>

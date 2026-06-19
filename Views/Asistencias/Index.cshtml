@@ -1,0 +1,631 @@
+﻿@{
+    ViewData["Title"] = "Control de Asistencias";
+    var mes = ViewBag.Mes as int? ?? DateTime.Now.Month;
+    var año = ViewBag.Año as int? ?? DateTime.Now.Year;
+    var nombreMes = ViewBag.NombreMes as string;
+    var diasDelMes = ViewBag.DiasDelMes as List<DateTime> ?? new List<DateTime>();
+    var asistenciasPorDia = ViewBag.AsistenciasPorDia as Dictionary<int, List<NexusHR.Models.Asistencia>> ?? new Dictionary<int, List<NexusHR.Models.Asistencia>>();
+    var rol = ViewBag.Rol as string;
+    var nombreEmpleado = ViewBag.NombreEmpleado as string;
+    var departamentos = ViewBag.Departamentos as List<string> ?? new List<string>();
+    var departamentoSeleccionado = ViewBag.DepartamentoSeleccionado as string;
+    var totalRegistros = ViewBag.TotalRegistros as int? ?? 0;
+    var totalEntradas = ViewBag.TotalEntradas as int? ?? 0;
+    var totalSalidas = ViewBag.TotalSalidas as int? ?? 0;
+    var diasConAsistencia = ViewBag.DiasConAsistencia as int? ?? 0;
+    var diasLaborales = ViewBag.DiasLaborales as int? ?? 0;
+    var empleadoActual = ViewBag.EmpleadoActual as NexusHR.Models.Empleado;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NexusHR - Asistencias</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding: 12px 0;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white;
+        }
+
+        .navbar-custom .btn-outline-light:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .stat-card .stat-label {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .stat-card.primary .stat-icon { color: #2a5298; }
+        .stat-card.success .stat-icon { color: #28a745; }
+        .stat-card.warning .stat-icon { color: #ffc107; }
+        .stat-card.info .stat-icon { color: #17a2b8; }
+        .stat-card.danger .stat-icon { color: #dc3545; }
+
+        .calendario {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .calendario-header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendario-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .calendario-header .btn {
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+
+        .calendario-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            padding: 15px;
+        }
+
+        .calendario-grid .dia-nombre {
+            text-align: center;
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 13px;
+            padding: 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .calendario-grid .dia {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 8px 6px;
+            min-height: 80px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .calendario-grid .dia:hover {
+            background: #e9ecef;
+            transform: scale(1.02);
+            border-color: #2a5298;
+        }
+
+        .calendario-grid .dia .numero {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .calendario-grid .dia .badge-asistencia {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        .calendario-grid .dia .badge-entrada {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .calendario-grid .dia .badge-salida {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .calendario-grid .dia .badge-completo {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .calendario-grid .dia .badge-falta {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .calendario-grid .dia .badge-hoy {
+            background: #2a5298;
+            color: white;
+            font-size: 8px;
+            padding: 1px 6px;
+            border-radius: 8px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        .calendario-grid .dia.fin-semana {
+            background: #f1f3f5;
+        }
+
+        .calendario-grid .dia.hoy {
+            border-color: #2a5298;
+            background: #e8f0fe;
+        }
+
+        .calendario-grid .dia.vacio {
+            background: transparent;
+            cursor: default;
+            min-height: 60px;
+        }
+
+        .calendario-grid .dia.vacio:hover {
+            transform: none;
+            border-color: transparent;
+        }
+
+        .calendario-grid .dia .empleados-lista {
+            font-size: 9px;
+            margin-top: 4px;
+            line-height: 1.3;
+            color: #495057;
+            max-height: 35px;
+            overflow: hidden;
+        }
+
+        .calendario-grid .dia .empleados-lista span {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 0 4px;
+            border-radius: 3px;
+            margin: 1px;
+        }
+
+        .table-detalle {
+            font-size: 14px;
+        }
+
+        .table-detalle th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .btn-entrada {
+            background: #28a745;
+            color: white;
+            border-radius: 25px;
+            padding: 8px 25px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-entrada:hover {
+            background: #218838;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .btn-salida {
+            background: #dc3545;
+            color: white;
+            border-radius: 25px;
+            padding: 5px 15px;
+            font-size: 12px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-salida:hover {
+            background: #c82333;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .filtro-departamento {
+            border-radius: 20px;
+            padding: 5px 15px;
+            border: 1px solid #dee2e6;
+            background: white;
+        }
+
+        .filtro-departamento:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 0.2rem rgba(42, 82, 152, 0.25);
+        }
+
+        @@media (max-width: 768px) {
+            .calendario-grid {
+                gap: 2px;
+                padding: 8px;
+            }
+            .calendario-grid .dia {
+                min-height: 50px;
+                padding: 4px;
+            }
+            .calendario-grid .dia .numero {
+                font-size: 11px;
+            }
+            .calendario-grid .dia .badge-asistencia {
+                font-size: 7px;
+                padding: 1px 4px;
+            }
+            .calendario-grid .dia .empleados-lista {
+                display: none;
+            }
+            .stat-card .stat-number {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR CON BOTÓN REGRESAR -->
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-calendar-check me-2"></i>Control de Asistencias
+            </span>
+            <div class="d-flex align-items-center">
+                <a href="/Dashboard" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fas fa-arrow-left me-1"></i> Regresar
+                </a>
+                @if (rol == "Empleado")
+                {
+                    <span class="navbar-text text-white me-3" style="font-size:14px;">
+                        <i class="fas fa-user me-1"></i> @empleadoActual?.NombreCompleto
+                    </span>
+                }
+                <a href="/Login/Logout" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <!-- ALERTAS -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- BOTÓN REGISTRAR ENTRADA (SOLO EMPLEADO) -->
+        @if (rol == "Empleado")
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0">
+                                    <i class="fas fa-clock text-success me-2"></i>Registro de Asistencia
+                                </h5>
+                                <small class="text-muted">Hora actual: <strong>@DateTime.Now.ToString("HH:mm:ss")</strong></small>
+                            </div>
+                            <div>
+                                <form method="post" asp-action="RegistrarEntrada" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-entrada">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Registrar Entrada
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- FILTRO POR DEPARTAMENTO (SOLO ADMIN/RH) -->
+        @if (rol == "Administrador" || rol == "RH")
+        {
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-filter me-2"></i>Filtrar por Departamento
+                            </label>
+                            <select class="filtro-departamento form-select" onchange="window.location.href=this.value">
+                                <option value="@Url.Action("Index", new { mes = ViewBag.Mes, año = ViewBag.Año, departamento = "" })">
+                                    📋 Todos los departamentos
+                                </option>
+                                @foreach (var dept in departamentos)
+                                {
+                                    <option value="@Url.Action("Index", new { mes = ViewBag.Mes, año = ViewBag.Año, departamento = dept })"
+                                            @@(departamentoSeleccionado == dept ? "selected" : "")>
+                                        @dept
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- ESTADÍSTICAS -->
+        <div class="row mb-4">
+            <div class="col-md-2 col-6 mb-2">
+                <div class="stat-card primary">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-number">@ViewBag.TotalRegistros</div>
+                    <div class="stat-label">Total Registros</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-sign-in-alt"></i></div>
+                    <div class="stat-number">@ViewBag.TotalEntradas</div>
+                    <div class="stat-label">Entradas</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <div class="stat-card danger">
+                    <div class="stat-icon"><i class="fas fa-sign-out-alt"></i></div>
+                    <div class="stat-number">@ViewBag.TotalSalidas</div>
+                    <div class="stat-label">Salidas</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <div class="stat-card info">
+                    <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                    <div class="stat-number">@ViewBag.DiasConAsistencia</div>
+                    <div class="stat-label">Días con Asistencia</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="stat-number">@ViewBag.DiasLaborales</div>
+                    <div class="stat-label">Días Laborales</div>
+                </div>
+            </div>
+            @if (rol == "Empleado" && empleadoActual != null)
+            {
+                <div class="col-md-2 col-6 mb-2">
+                    <div class="stat-card" style="border-left: 4px solid #ffc107;">
+                        <div class="stat-icon" style="color:#ffc107;"><i class="fas fa-umbrella-beach"></i></div>
+                        <div class="stat-number">@empleadoActual.DiasVacacionesDisponibles</div>
+                        <div class="stat-label">Días Vacaciones</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- CALENDARIO -->
+        <div class="calendario">
+            <div class="calendario-header">
+                <h4><i class="fas fa-calendar-alt me-2"></i>@nombreMes</h4>
+                <div>
+                    <a asp-action="Index" asp-route-mes="@(mes-1)" asp-route-año="@(mes==1 ? año-1 : año)" asp-route-departamento="@departamentoSeleccionado" class="btn btn-light btn-sm">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <a asp-action="Index" asp-route-mes="@(mes+1)" asp-route-año="@(mes==12 ? año+1 : año)" asp-route-departamento="@departamentoSeleccionado" class="btn btn-light btn-sm">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    <a asp-action="Index" class="btn btn-light btn-sm ms-2">
+                        <i class="fas fa-calendar-day"></i> Hoy
+                    </a>
+                </div>
+            </div>
+
+            <div class="calendario-grid">
+                <!-- Días de la semana -->
+                <div class="dia-nombre">Lun</div>
+                <div class="dia-nombre">Mar</div>
+                <div class="dia-nombre">Mié</div>
+                <div class="dia-nombre">Jue</div>
+                <div class="dia-nombre">Vie</div>
+                <div class="dia-nombre">Sáb</div>
+                <div class="dia-nombre">Dom</div>
+
+                @{
+                    var primerDia = new DateTime(año, mes, 1);
+                    int diaSemanaInicio = (int)primerDia.DayOfWeek;
+                    if (diaSemanaInicio == 0) diaSemanaInicio = 7;
+                }
+
+                <!-- Espacios en blanco -->
+                @for (int i = 1; i < diaSemanaInicio; i++)
+                {
+                    <div class="dia vacio"></div>
+                }
+
+                <!-- Días del mes -->
+                @foreach (var dia in diasDelMes)
+                {
+                    var tieneAsistencia = asistenciasPorDia.ContainsKey(dia.Day);
+                    var asistenciasDia = tieneAsistencia ? asistenciasPorDia[dia.Day] : new List<NexusHR.Models.Asistencia>();
+                    var esHoy = dia.Date == DateTime.Now.Date;
+                    var esFinSemana = dia.DayOfWeek == DayOfWeek.Saturday || dia.DayOfWeek == DayOfWeek.Sunday;
+
+                    <div class="dia @(esHoy ? "hoy" : "") @(esFinSemana ? "fin-semana" : "")"
+                         onclick="location.href='@Url.Action("DetallesDia", new { dia = dia.Day, mes = mes, año = año })'">
+                        <div class="numero">
+                            @dia.Day
+                            @if (esHoy) { <span class="badge-hoy">HOY</span> }
+                        </div>
+
+                        @if (tieneAsistencia)
+                        {
+                            <div>
+                                @if (asistenciasDia.Any(a => a.HoraSalida.HasValue))
+                                {
+                                    <span class="badge-asistencia badge-completo">
+                                        <i class="fas fa-check-circle"></i> @asistenciasDia.Count
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-asistencia badge-entrada">
+                                        <i class="fas fa-clock"></i> @asistenciasDia.Count
+                                    </span>
+                                }
+                            </div>
+
+                            @if (asistenciasDia.Count > 0 && rol != "Empleado")
+                            {
+                                <div class="empleados-lista">
+                                    @foreach (var a in asistenciasDia.Take(2))
+                                    {
+                                        <span>@(a.Empleado?.NombreCompleto?.Split(' ').FirstOrDefault() ?? "")</span>
+                                    }
+                                    @if (asistenciasDia.Count > 2)
+                                    {
+                                        <span>+@(asistenciasDia.Count - 2)</span>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div>
+                                <span class="badge-asistencia badge-falta">
+                                    <i class="fas fa-minus-circle"></i> Falta
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- TABLA DETALLADA -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Detalle del Mes</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-detalle table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Empleado</th>
+                                <th>Departamento</th>
+                                <th>Entrada</th>
+                                <th>Salida</th>
+                                <th>Horas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in ViewBag.TodasAsistencias as List<NexusHR.Models.Asistencia> ?? new List<NexusHR.Models.Asistencia>())
+                            {
+                                var horas = a.HoraSalida.HasValue ? (a.HoraSalida.Value - a.HoraEntrada) : TimeSpan.Zero;
+                                <tr>
+                                    <td>@a.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <strong>@(a.Empleado?.NombreCompleto ?? "N/A")</strong>
+                                        <br />
+                                        <small class="text-muted">@(a.Empleado?.Puesto ?? "")</small>
+                                    </td>
+                                    <td>@(a.Empleado?.Departamento ?? "N/A")</td>
+                                    <td>
+                                        <span class="badge bg-success">@a.HoraEntrada.ToString(@"hh\:mm")</span>
+                                    </td>
+                                    <td>
+                                        @if (a.HoraSalida.HasValue)
+                                        {
+                                            <span class="badge bg-danger">@a.HoraSalida.Value.ToString(@"hh\:mm")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">Sin salida</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (a.HoraSalida.HasValue)
+                                        {
+                                            <span class="badge bg-info">@horas.ToString(@"hh\:mm")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">--:--</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!a.HoraSalida.HasValue && (rol == "Empleado" || rol == "Administrador" || rol == "RH" || rol == "Supervisor"))
+                                        {
+                                            <form method="post" asp-action="RegistrarSalida" asp-route-id="@a.Id" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-salida">
+                                                    <i class="fas fa-sign-out-alt"></i> Salida
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a2e1d3f5a8.js" crossorigin="anonymous"></script>
+</body>
+</html>

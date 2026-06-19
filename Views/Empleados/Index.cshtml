@@ -1,0 +1,82 @@
+﻿@model IEnumerable<NexusHR.Models.Empleado>
+
+@{
+    ViewData["Title"] = "Gestión de Empleados";
+    var rol = Context.Session.GetString("UsuarioRol");
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-users text-primary"></i> Gestión de Empleados
+        </h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Nuevo Empleado
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Puesto</th>
+                            <th>Departamento</th>
+                            <th>Fecha Contratación</th>
+                            <th>Días Vacaciones</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.NombreCompleto</td>
+                                <td>@item.Puesto</td>
+                                <td>@item.Departamento</td>
+                                <td>@item.FechaContratacion.ToShortDateString()</td>
+                                <td>
+                                    <span class="badge bg-success">@item.DiasVacacionesDisponibles</span>
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a>
+                                    <button onclick="eliminarEmpleado(@item.Id, '@item.NombreCompleto')"
+                                            class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i> Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" asp-action="Delete" method="post" style="display:none;">
+    <input type="hidden" name="id" id="deleteId" />
+</form>
+
+<script>
+    function eliminarEmpleado(id, nombre) {
+        if (confirm(`¿Estás seguro de eliminar a ${nombre}?`)) {
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deleteForm').submit();
+        }
+    }
+</script>
